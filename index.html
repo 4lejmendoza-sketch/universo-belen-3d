@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Belén, mi universo 💗</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at bottom, #020111 0%, #000000 70%);
+      font-family: 'Segoe UI', sans-serif;
+      color: white;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    #center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    #belen {
+      font-size: 48px;
+      font-weight: bold;
+      text-shadow: 0 0 20px #ff6aa2;
+    }
+
+    #heart {
+      width: 160px;
+      height: 160px;
+      margin: 0 auto;
+      position: relative;
+      transform: rotate(-45deg);
+    }
+
+    #heart::before,
+    #heart::after {
+      content: "";
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      background: rgba(255, 80, 130, 0.8);
+      border-radius: 50%;
+      box-shadow: 0 0 40px rgba(255, 80, 130, 0.9);
+    }
+
+    #heart::before {
+      top: -80px;
+      left: 0;
+    }
+
+    #heart::after {
+      left: 80px;
+      top: 0;
+    }
+
+    #message {
+      position: absolute;
+      bottom: 10%;
+      width: 100%;
+      text-align: center;
+      font-size: 24px;
+      opacity: 0;
+      transition: opacity 1s;
+    }
+
+    .word {
+      position: absolute;
+      font-size: 18px;
+      color: #ffd6e8;
+      cursor: pointer;
+      transition: transform 0.5s, color 0.5s;
+    }
+
+    .word:hover {
+      color: #ff8fc4;
+      transform: scale(1.3);
+    }
+
+    .floating-text {
+      position: absolute;
+      font-size: 26px;
+      color: #ffe6f2;
+      animation: fadeUp 3s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(-60px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div id="center">
+  <div id="heart"></div>
+  <div id="belen">Belén</div>
+</div>
+
+<div id="message"></div>
+
+<script>
+  const canvas = document.getElementById("stars");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const stars = [];
+  for (let i = 0; i < 400; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      z: Math.random() * canvas.width
+    });
+  }
+
+  function animateStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let s of stars) {
+      s.z -= 2;
+      if (s.z <= 0) s.z = canvas.width;
+
+      const k = 128 / s.z;
+      const px = s.x * k + canvas.width / 2;
+      const py = s.y * k + canvas.height / 2;
+
+      if (px >= 0 && px <= canvas.width && py >= 0 && py <= canvas.height) {
+        const size = (1 - s.z / canvas.width) * 2;
+        ctx.fillStyle = "white";
+        ctx.fillRect(px, py, size, size);
+      }
+    }
+    requestAnimationFrame(animateStars);
+  }
+  animateStars();
+
+  const words = [
+    "bella", "inigualable", "hermosa", "divina",
+    "mi todo", "mi vida", "mi reina", "perfecta",
+    "amor", "luz", "ternura", "universo"
+  ];
+
+  const centerX = window.innerWidth / 2;
+  const centerY = window.innerHeight / 2;
+  const radius = 260;
+  let angle = 0;
+
+  const wordElements = words.map(text => {
+    const div = document.createElement("div");
+    div.className = "word";
+    div.textContent = text;
+    document.body.appendChild(div);
+
+    div.addEventListener("click", (e) => {
+      createFloatingText(e.clientX, e.clientY, text);
+    });
+
+    return div;
+  });
+
+  function animateWords() {
+    angle += 0.002;
+    wordElements.forEach((el, i) => {
+      const a = angle + (i * Math.PI * 2 / wordElements.length);
+      const x = centerX + Math.cos(a) * radius;
+      const y = centerY + Math.sin(a) * radius;
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+    });
+    requestAnimationFrame(animateWords);
+  }
+  animateWords();
+
+  function createFloatingText(x, y, text) {
+    const t = document.createElement("div");
+    t.className = "floating-text";
+    t.style.left = x + "px";
+    t.style.top = y + "px";
+    t.textContent = text + " 💗";
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+  }
+
+  const belen = document.getElementById("center");
+  const message = document.getElementById("message");
+  const fullText = "Eres mi universo, mi todo bbyy 👸🏻💗💗";
+  let index = 0;
+
+  belen.addEventListener("click", () => {
+    message.style.opacity = 1;
+    message.textContent = "";
+    index = 0;
+    const interval = setInterval(() => {
+      message.textContent += fullText[index];
+      index++;
+      if (index >= fullText.length) clearInterval(interval);
+    }, 80);
+  });
+
+  window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+
+</body>
+</html>
